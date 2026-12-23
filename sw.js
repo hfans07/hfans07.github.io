@@ -132,8 +132,12 @@ self.addEventListener('fetch', event => {
     // If the fetch fails (e.g disconnected), wait for the cache.
     // If there’s nothing in cache, wait for the fetch. 
     // If neither yields a response, return offline pages.
+    // Prefer the current homepage over any copy of the previous blog layout.
+    const url = new URL(event.request.url);
+    const garden = url.origin === self.location.origin &&
+      (url.pathname === '/' || url.pathname === '/index.html' || url.pathname.startsWith('/garden/'));
     event.respondWith(
-      Promise.race([fetched.catch(_ => cached), cached])
+      (garden ? fetched.catch(() => cached) : Promise.race([fetched.catch(_ => cached), cached]))
         .then(resp => resp || fetched)
         .catch(_ => caches.match('offline.html'))
     );

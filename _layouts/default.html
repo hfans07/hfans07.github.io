@@ -1,3 +1,7 @@
+{% assign listing_number = paginator.page | default: 1 %}
+{% if page.garden_home and listing_number == 1 %}
+{% include garden.html %}
+{% else %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -20,3 +24,4 @@
 </body>
 
 </html>
+{% endif %}
